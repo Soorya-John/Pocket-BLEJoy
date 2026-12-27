@@ -1,0 +1,5 @@
+*
+!.gitignore
+!BLEJoy.lua
+!test.py
+!README.md
