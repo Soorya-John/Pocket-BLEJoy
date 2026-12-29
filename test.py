@@ -37,9 +37,9 @@ local function expect(c,id,v)
   local w=writes[#writes]
   assert(w[1]==c and w[2]==id and w[3]==v)
 end
-local function reply(step)
-  local t={239,238,2,0,0,13}
-  for c in ("BLE Joystick"):gmatch(".") do t[#t+1]=c:byte() end
+local function reply(step,label,kind)
+  local t={239,238,2,0,0,kind or 13}
+  for c in (label or "BLE Joystick"):gmatch(".") do t[#t+1]=c:byte() end
   t[#t+1]=0
   t[#t+1]=step
   t[#t+1]=50
@@ -64,6 +64,14 @@ local function discover()
   tick(1)
   tick(4)
   expect(44,2,0)
+end
+-- A similar label, non-command or hidden command must never trigger a write.
+for _,field in ipairs({{"BLE Joystick X",13},{"BLE Joystick",12},{"BLE Joystick",141}}) do
+  discover()
+  local before=#writes
+  reply(0,field[1],field[2])
+  tick(100)
+  assert(status=="ERROR" and #writes==before)
 end
 discover()
 reply(0)
